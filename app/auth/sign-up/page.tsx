@@ -6,10 +6,12 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
+import { getAuthRedirectUrl, getErrorMessage } from "@/lib/auth-utils"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { AuthCard } from "@/components/auth/auth-card"
+import { AuthDivider } from "@/components/auth/auth-divider"
 import { OAuthButtons } from "@/components/auth/oauth-buttons"
 
 export default function SignUpPage() {
@@ -30,73 +32,58 @@ export default function SignUpPage() {
         email,
         password,
         options: {
-          emailRedirectTo:
-            process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
+          emailRedirectTo: getAuthRedirectUrl(),
         },
       })
       if (error) throw error
       router.push("/auth/sign-up-success")
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An error occurred")
+      setError(getErrorMessage(err))
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center bg-muted/40 p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <Card>
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
-            <CardDescription>Enter your email and password below to create your account</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSignUp} className="flex flex-col gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Creating account..." : "Create account"}
-              </Button>
-            </form>
+    <AuthCard title="Create an account" description="Enter your email and password below to create your account">
+      <form onSubmit={handleSignUp} className="flex flex-col gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="name@example.com"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <Button type="submit" className="w-full" disabled={isLoading}>
+          {isLoading ? "Creating account..." : "Create account"}
+        </Button>
+      </form>
 
-            <div className="my-4 flex items-center gap-3">
-              <div className="h-px flex-1 bg-border" />
-              <span className="text-xs uppercase text-muted-foreground">Or continue with</span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
+      <AuthDivider />
 
-            <OAuthButtons />
+      <OAuthButtons />
 
-            <div className="mt-4 text-center text-sm text-muted-foreground">
-              {"Already have an account? "}
-              <Link href="/auth/login" className="text-foreground underline underline-offset-4">
-                Sign in
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="mt-4 text-center text-sm text-muted-foreground">
+        {"Already have an account? "}
+        <Link href="/auth/login" className="text-foreground underline underline-offset-4">
+          Sign in
+        </Link>
       </div>
-    </div>
+    </AuthCard>
   )
 }

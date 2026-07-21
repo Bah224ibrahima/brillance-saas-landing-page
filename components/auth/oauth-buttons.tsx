@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { createClient } from "@/lib/supabase/client"
+import { getAuthRedirectUrl, getErrorMessage } from "@/lib/auth-utils"
 import { Button } from "@/components/ui/button"
 import type { Provider } from "@supabase/supabase-js"
 
@@ -70,15 +71,14 @@ export function OAuthButtons() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo:
-            process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
+          redirectTo: getAuthRedirectUrl(),
           // Microsoft/Azure needs the email scope explicitly
           scopes: provider === "azure" ? "email openid profile" : undefined,
         },
       })
       if (error) throw error
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An error occurred")
+      setError(getErrorMessage(err))
       setLoading(null)
     }
   }
