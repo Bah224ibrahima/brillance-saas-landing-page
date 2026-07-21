@@ -6,7 +6,7 @@ import { useTheme } from "next-themes"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserMenu, type DashboardUser } from "@/components/dashboard/user-menu"
 
 const links = [
   { label: "Overview", active: true },
@@ -15,7 +15,7 @@ const links = [
   { label: "Settings", active: false },
 ]
 
-export function TopNav() {
+export function TopNav({ user }: { user: DashboardUser }) {
   const { theme, setTheme } = useTheme()
 
   return (
@@ -68,9 +68,7 @@ export function TopNav() {
           <Settings className="size-5" />
         </Button>
 
-        <Avatar className="size-8">
-          <AvatarFallback className="bg-muted text-xs font-medium">SN</AvatarFallback>
-        </Avatar>
+        <UserMenu user={user} />
       </div>
     </header>
   )

@@ -30,7 +30,8 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import type { DashboardUser } from "@/components/dashboard/user-menu"
 
 type NavItem = {
   title: string
@@ -68,7 +69,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   },
 ]
 
-export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user: DashboardUser }) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -113,11 +114,14 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg">
               <Avatar className="size-8 rounded-lg">
-                <AvatarFallback className="rounded-lg bg-muted text-xs font-medium">SN</AvatarFallback>
+                {user.avatarUrl ? (
+                  <AvatarImage src={user.avatarUrl || "/placeholder.svg"} alt={user.name} className="rounded-lg" />
+                ) : null}
+                <AvatarFallback className="rounded-lg bg-muted text-xs font-medium">{user.initials}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">satnaing</span>
-                <span className="truncate text-xs text-muted-foreground">satnaingdev@gmail.com</span>
+                <span className="truncate font-semibold">{user.name}</span>
+                <span className="truncate text-xs text-muted-foreground">{user.email}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>

@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation"
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -8,13 +10,43 @@ import { TopNav } from "@/components/dashboard/top-nav"
 import { StatsCards } from "@/components/dashboard/stats-cards"
 import { OverviewChart } from "@/components/dashboard/overview-chart"
 import { RecentSales } from "@/components/dashboard/recent-sales"
+import type { DashboardUser } from "@/components/dashboard/user-menu"
+import { createClient } from "@/lib/supabase/server"
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect("/auth/login")
+  }
+
+  const name =
+    (user.user_metadata?.full_name as string) ||
+    (user.user_metadata?.name as string) ||
+    user.email?.split("@")[0] ||
+    "User"
+  const initials = name
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase()
+
+  const dashboardUser: DashboardUser = {
+    email: user.email ?? "",
+    name,
+    initials,
+    avatarUrl: (user.user_metadata?.avatar_url as string) ?? null,
+  }
+
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar user={dashboardUser} />
       <SidebarInset>
-        <TopNav />
+        <TopNav user={dashboardUser} />
         <main className="flex flex-1 flex-col gap-6 p-4 md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h1 className="text-2xl font-bold tracking-tight text-balance">Dashboard</h1>
