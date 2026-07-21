@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
 export function Header() {
@@ -13,9 +14,14 @@ export function Header() {
               <button className="text-[#37322f] hover:text-[#37322f]/80 text-sm font-medium">Docs</button>
             </div>
           </div>
-          <Button variant="ghost" className="text-[#37322f] hover:bg-[#37322f]/5">
-            Log in
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" className="text-[#37322f] hover:bg-[#37322f]/5">
+              <Link href="/auth/login">Log in</Link>
+            </Button>
+            <Button asChild className="rounded-full bg-[#37322f] text-white hover:bg-[#37322f]/90">
+              <Link href="/auth/sign-up">Sign up</Link>
+            </Button>
+          </div>
         </nav>
       </div>
     </header>
