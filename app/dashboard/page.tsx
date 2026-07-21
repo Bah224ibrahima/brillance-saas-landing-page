@@ -17,7 +17,12 @@ export default async function DashboardPage() {
   const supabase = await createClient()
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser()
+
+  if (error) {
+    console.error("[dashboard] Failed to resolve user:", error.message)
+  }
 
   if (!user) {
     redirect("/auth/login")
